@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Very First Hello World Page</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --text:#0f1724;
+      --accent:#0ea5a4;
+      --muted:#6b7280;
+      --shadow: 0 8px 24px rgba(15,23,36,0.08);
+    }
+    [data-theme="dark"]{
+      --bg:#071122;
+      --card:#081425;
+      --text:#e6eef6;
+      --accent:#7dd3fc;
+      --muted:#9aa8b6;
+      --shadow: 0 8px 30px rgba(2,6,23,0.7);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg,var(--bg),#ffffff00);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      transition:background .25s ease, color .25s ease;
+    }
+
+    .card{
+      width:min(760px,96vw);
+      background:var(--card);
+      border-radius:14px;
+      padding:28px;
+      box-shadow:var(--shadow);
+      display:grid;
+      grid-template-columns: 1fr 280px;
+      gap:20px;
+      align-items:center;
+    }
+
+    @media (max-width:720px){
+      .card{grid-template-columns:1fr; padding:20px}
+    }
+
+    .left h1{
+      margin:0 0 8px 0;
+      font-size: clamp(22px,3.4vw,32px);
+      letter-spacing:-0.02em;
+    }
+    .left p{margin:0 0 18px 0;color:var(--muted);line-height:1.45}
+    .screen{
+      background:linear-gradient(180deg, #0b1220, #071022);
+      color:white;
+      padding:22px;
+      border-radius:10px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: "SFMono-Regular", ui-monospace, SFMono, Menlo, Monaco, "Roboto Mono", monospace;
+      font-size:20px;
+      position:relative;
+      overflow:hidden;
+      box-shadow: inset 0 -20px 60px rgba(0,0,0,0.25);
+    }
+    .cursor{
+      display:inline-block;
+      width:10px;
+      height:1.1em;
+      background:var(--accent);
+      margin-left:6px;
+      vertical-align:middle;
+      animation:blink 1s steps(1) infinite;
+    }
+    @keyframes blink{50%{opacity:0}}
+
+    .controls{display:flex;flex-direction:column;gap:12px}
+    .btn{
+      background:linear-gradient(90deg,var(--accent),#34d399 120%);
+      border:0;
+      color:var(--card);
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow: 0 6px 18px rgba(14,165,164,0.18);
+      transition:transform .12s ease;
+    }
+    .btn:active{transform:translateY(1px)}
+    .mini{
+      background:transparent;
+      color:var(--muted);
+      border:1px solid rgba(0,0,0,0.06);
+      padding:8px 10px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+    .meta{font-size:12px;color:var(--muted);margin-top:10px}
+
+    footer{grid-column:1/-1;text-align:center;margin-top:8px;color:var(--muted);font-size:13px}
+    .small-note{font-size:13px;color:var(--muted);margin-top:10px}
+  </style>
+</head>
+<body>
+  <main class="card" role="main" aria-labelledby="page-title">
+    <div class="left">
+      <h1 id="page-title">My Very First Hello World</h1>
+      <p>Simple single-file example using HTML, CSS and JavaScript. Click <strong>Type Hello</strong> to animate the text. Toggle Dark Mode to change theme.</p>
+
+      <div class="screen" id="screen" aria-live="polite" aria-atomic="true">
+        <span id="typed">Hello, World!</span><span class="cursor" id="cursor" aria-hidden="true"></span>
+      </div>
+
+      <div class="small-note">
+        Tip: Open the browser console (F12) to see a small message logged by the page's JavaScript.
+      </div>
+    </div>
+
+    <aside class="controls" aria-label="controls">
+      <button class="btn" id="typeBtn">Type Hello</button>
+      <button class="mini" id="resetBtn">Reset</button>
+      <button class="mini" id="toggleTheme">Toggle Dark Mode</button>
+      <div class="meta">Status: <span id="status">ready</span></div>
+    </aside>
+
+    <footer>Made with ❤️ — a single-file HTML, CSS & JavaScript demo.</footer>
+  </main>
+
+  <script>
+    // Simple interactive behavior
+    (function(){
+      const typeBtn = document.getElementById('typeBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const toggleBtn = document.getElementById('toggleTheme');
+      const typedEl = document.getElementById('typed');
+      const statusEl = document.getElementById('status');
+      const cursor = document.getElementById('cursor');
+
+      const message = "Hello, World!";
+      let typing = false;
+      let charIndex = 0;
+      let timer = null;
+
+      function setStatus(txt){
+        statusEl.textContent = txt;
+      }
+
+      function typeOnce(){
+        if(typing) return;
+        typing = true;
+        charIndex = 0;
+        typedEl.textContent = '';
+        setStatus('typing...');
+        timer = setInterval(() => {
+          // add one character at a time
+          typedEl.textContent += message[charIndex];
+          charIndex++;
+          // scroll into view for very small screens (not necessary but harmless)
+          typedEl.scrollIntoView({behavior:'smooth', block:'nearest'});
+          if(charIndex >= message.length){
+            clearInterval(timer);
+            typing = false;
+            setStatus('done');
+            console.log('✅ Hello typed to the screen.');
+          }
+        }, 90); // 90 ms per char gives a pleasant speed
+      }
+
+      function reset(){
+        clearInterval(timer);
+        typedEl.textContent = message;
+        typing = false;
+        setStatus('ready');
+      }
+
+      function toggleTheme(){
+        const current = document.documentElement.getAttribute('data-theme');
+        if(current === 'dark'){
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.removeItem('hello-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme','dark');
+          localStorage.setItem('hello-theme','dark');
+        }
+      }
+
+      // wire events
+      typeBtn.addEventListener('click', typeOnce);
+      resetBtn.addEventListener('click', reset);
+      toggleBtn.addEventListener('click', toggleTheme);
+
+      // On load: read theme from localStorage and set initial text
+      if(localStorage.getItem('hello-theme') === 'dark'){
+        document.documentElement.setAttribute('data-theme','dark');
+      }
+      typedEl.textContent = message;
+
+      // small accessible keyboard shortcut: press "T" to type
+      window.addEventListener('keydown', (e) => {
+        if(e.key.toLowerCase() === 't'){
+          typeOnce();
+        }
+      });
+
+      // initial console note
+      console.log("👋 Hello! This is your first Hello World page. Press the 'Type Hello' button or press 'T'.");
+    })();
+  </script>
+</body>
+</html>
